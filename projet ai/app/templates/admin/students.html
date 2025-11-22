@@ -1,0 +1,51 @@
+{% extends "admin/layout.html" %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Students</h2>
+    <a href="{{ url_for('admin.create_student') }}" class="btn btn-primary">Add Student</a>
+</div>
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Photo</th>
+                <th>Name</th>
+                <th>Batch</th>
+                <th>Student ID</th>
+                <th>Admission Year</th>
+                <th>Phone</th>
+                <th>Faces</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students %}
+            <tr>
+                <td>
+                    {% if student.photo_path %}
+                    <img src="{{ url_for('static', filename=student.photo_path) }}" alt="photo" class="rounded-circle" width="50" height="50">
+                    {% else %}
+                    <span class="text-muted">No photo</span>
+                    {% endif %}
+                </td>
+                <td>{{ student.full_name }}</td>
+                <td>{{ student.batch }}</td>
+                <td>{{ student.student_uid }}</td>
+                <td>{{ student.admission_year }}</td>
+                <td>{{ student.phone_number or '-' }}</td>
+                <td>{{ student.faces|length }}</td>
+                <td class="text-end">
+                    <a href="{{ url_for('admin.student_detail', student_id=student.id) }}" class="btn btn-sm btn-outline-primary">View</a>
+                    <a href="{{ url_for('admin.student_live', student_id=student.id) }}" class="btn btn-sm btn-outline-success">Live Camera</a>
+                    <a href="{{ url_for('admin.edit_student', student_id=student.id) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                    <form action="{{ url_for('admin.delete_student', student_id=student.id) }}" method="post" class="d-inline" onsubmit="return confirm('Delete student?')">
+                        <button class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+

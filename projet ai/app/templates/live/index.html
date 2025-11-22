@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="live-wrapper">
+    <div class="live-video">
+        <img id="live-feed" src="{{ url_for('live.live_video_feed') }}" alt="Live camera">
+        <div class="zoom-controls">
+            <button class="btn btn-light" onclick="adjustLiveZoom('in')">+</button>
+            <button class="btn btn-light" onclick="adjustLiveZoom('out')">−</button>
+            <button class="btn btn-outline-light" onclick="adjustLiveZoom('reset')">Reset</button>
+        </div>
+    </div>
+    <div class="live-sidebar">
+        <h3>Recognition Info</h3>
+        <div id="recognition-card" class="recognition-card">
+            <div id="student-photo-container" class="mb-3 text-center" style="display: none;">
+                <img id="student-photo" src="" alt="Student Photo" class="img-thumbnail" style="max-width: 150px; max-height: 150px; border-radius: 8px;">
+            </div>
+            <p><strong>Status:</strong> <span id="status-text">Waiting...</span></p>
+            <p><strong>Name:</strong> <span id="name-text">-</span></p>
+            <p><strong>Batch:</strong> <span id="batch-text">-</span></p>
+            <p><strong>Student ID:</strong> <span id="student-id-text">-</span></p>
+            <p><strong>Admission Year:</strong> <span id="admission-year-text">-</span></p>
+            <p><strong>Parent / Guardian:</strong> <span id="guardian-text">-</span></p>
+            <p><strong>Mother's Name:</strong> <span id="mother-text">-</span></p>
+            <p><strong>Phone:</strong> <span id="phone-text">-</span></p>
+            <p><strong>Time:</strong> <span id="time-text">-</span></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/live.js') }}"></script>
+{% endblock %}
+

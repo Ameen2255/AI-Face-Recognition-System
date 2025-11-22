@@ -1,0 +1,142 @@
+{% extends "admin/layout.html" %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>{{ student.full_name }}</h2>
+    <div class="btn-group">
+        <a class="btn btn-outline-secondary" href="{{ url_for('admin.edit_student', student_id=student.id) }}">Edit</a>
+        <a class="btn btn-success" href="{{ url_for('admin.student_live', student_id=student.id) }}">Live Camera</a>
+        <a class="btn btn-outline-primary" href="{{ url_for('admin.student_photos', student_id=student.id) }}">Photos</a>
+    </div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-body text-center">
+                {% if student.photo_path %}
+                <img src="{{ url_for('static', filename=student.photo_path) }}" class="rounded mb-3" width="180" height="180">
+                {% else %}
+                <div class="placeholder-avatar mb-3">No Photo</div>
+                {% endif %}
+
+                <form class="mb-3" action="{{ url_for('admin.upload_face', student_id=student.id) }}" method="post" enctype="multipart/form-data">
+                    <label class="form-label fw-semibold">Add Face from Photo</label>
+                    <input type="file" name="face_image" accept="image/*" class="form-control form-control-sm mb-2" required>
+                    <button class="btn btn-sm btn-outline-primary w-100">Enroll This Photo</button>
+                    <small class="text-muted d-block mt-1">Upload a clear, front-facing picture. Once uploaded, the student can be recognized immediately.</small>
+                </form>
+
+                <p class="mb-1"><strong>Batch:</strong> {{ student.batch }}</p>
+                <p class="mb-1"><strong>Student ID:</strong> {{ student.student_uid }}</p>
+                <p class="mb-1"><strong>Admission:</strong> {{ student.admission_year }}</p>
+                <p class="mb-1"><strong>Parent / Guardian:</strong> {{ student.guardian_name or 'N/A' }}</p>
+                <p class="mb-1"><strong>Mother's Name:</strong> {{ student.mother_name or 'N/A' }}</p>
+                <p class="mb-1"><strong>Phone:</strong> {{ student.phone_number or 'N/A' }}</p>
+            </div>
+        </div>
+        <div class="card mt-3">
+            <div class="card-header">Fee Summary</div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('admin.update_fees', student_id=student.id) }}">
+                    <div class="mb-2">
+                        <label class="form-label">Total Fee</label>
+                        <input type="number" step="0.01" class="form-control" name="total_fee" value="{{ fee.total_fee if fee else '' }}" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Paid Amount</label>
+                        <input type="number" step="0.01" class="form-control" name="paid_amount" value="{{ fee.paid_amount if fee else 0 }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Balance</label>
+                        <input type="text" class="form-control" value="{{ fee.balance if fee else '' }}" disabled>
+                    </div>
+                    <button class="btn btn-primary w-100">Save Fee Info</button>
+                </form>
+                {% if fee %}
+                <hr>
+                <form method="post" action="{{ url_for('admin.add_fee_payment', student_id=student.id) }}">
+                    <div class="mb-2">
+                        <label class="form-label">New Payment</label>
+                        <input type="number" step="0.01" class="form-control" name="amount" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Remarks</label>
+                        <input type="text" class="form-control" name="remarks">
+                    </div>
+                    <button class="btn btn-outline-success w-100">Add Payment</button>
+                </form>
+                {% if fee.payments %}
+                <div class="mt-3">
+                    <h6>Payment History</h6>
+                    <ul class="list-group list-group-flush">
+                        {% for payment in fee.payments|sort(attribute='payment_date', reverse=True) %}
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>{{ payment.payment_date.strftime('%Y-%m-%d') }} - {{ payment.remarks or 'Payment' }}</span>
+                            <strong>${{ "%.2f"|format(payment.amount) }}</strong>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between">
+                <span>Face Dataset</span>
+                <form class="d-flex" action="{{ url_for('admin.upload_face', student_id=student.id) }}" method="post" enctype="multipart/form-data">
+                    <input type="file" name="face_image" accept="image/*" class="form-control form-control-sm me-2" required>
+                    <button class="btn btn-sm btn-primary">Upload</button>
+                </form>
+            </div>
+            <div class="card-body">
+                {% if faces %}
+                <div class="row g-3">
+                    {% for face in faces %}
+                    <div class="col-md-4 text-center">
+                        <img src="{{ url_for('static', filename=face.image_path) }}" class="img-fluid rounded mb-2" alt="face">
+                        <form method="post" action="{{ url_for('admin.delete_face', student_id=student.id, face_id=face.id) }}">
+                            <button class="btn btn-sm btn-outline-danger w-100">Delete</button>
+                        </form>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">No face samples yet.</p>
+                {% endif %}
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">Recent Attendance</div>
+            <div class="card-body">
+                {% if attendance %}
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>Source</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in attendance %}
+                        <tr>
+                            <td>{{ record.date }}</td>
+                            <td>{{ record.time.strftime('%H:%M:%S') }}</td>
+                            <td>{{ record.status }}</td>
+                            <td>{{ record.source }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted mb-0">No attendance records yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

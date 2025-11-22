@@ -1,0 +1,30 @@
+{% extends "admin/layout.html" %}
+{% block admin_content %}
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card text-bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">Students</h5>
+                <p class="display-6">{{ total_students }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-bg-success">
+            <div class="card-body">
+                <h5 class="card-title">Faces Stored</h5>
+                <p class="display-6">{{ total_faces }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-bg-warning">
+            <div class="card-body">
+                <h5 class="card-title">Today Marked</h5>
+                <p class="display-6">{{ today_marked }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

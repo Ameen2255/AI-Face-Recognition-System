@@ -1,0 +1,87 @@
+{% extends "admin/layout.html" %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Live Camera: {{ student.full_name }}</h2>
+    <a href="{{ url_for('admin.student_detail', student_id=student.id) }}" class="btn btn-secondary">Back to Profile</a>
+</div>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body text-center">
+                <img id="student-live-feed" src="{{ url_for('admin.student_video_feed', student_id=student.id) }}" class="img-fluid rounded live-feed" alt="live camera">
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card mb-3">
+            <div class="card-header">Controls</div>
+            <div class="card-body d-grid gap-2">
+                <button class="btn btn-primary" onclick="adjustZoom('in')">Zoom In</button>
+                <button class="btn btn-primary" onclick="adjustZoom('out')">Zoom Out</button>
+                <button class="btn btn-outline-secondary" onclick="adjustZoom('reset')">Reset Zoom</button>
+                <button type="button" id="capture-btn" class="btn btn-success w-100 mt-2" onclick="captureSnapshot(event)">Capture Snapshot</button>
+                <small id="capture-status" class="text-muted"></small>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">Detection Status</div>
+            <div class="card-body">
+                <p class="text-muted">Live video helps confirm if {{ student.full_name }} is in front of the camera.</p>
+                <p class="mb-0"><strong>Zoom</strong> to adjust framing before capturing snapshots.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const captureUrl = "{{ url_for('admin.capture_from_live', student_id=student.id) }}";
+async function adjustZoom(action) {
+    await fetch("{{ url_for('admin.camera_zoom') }}", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({action})
+    });
+}
+
+async function captureSnapshot(event) {
+    event.preventDefault();
+    const btn = document.getElementById('capture-btn');
+    const statusEl = document.getElementById('capture-status');
+    btn.disabled = true;
+    statusEl.className = 'text-muted small';
+    statusEl.textContent = 'Capturing...';
+    try {
+        const response = await fetch(captureUrl, {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            },
+            credentials: 'same-origin'
+        });
+        const text = await response.text();
+        let data;
+        try {
+            data = JSON.parse(text);
+        } catch (parseErr) {
+            throw new Error(text || 'Non-JSON response');
+        }
+        if (data.success) {
+            statusEl.className = 'text-success small';
+        } else {
+            statusEl.className = 'text-danger small';
+        }
+        statusEl.textContent = data.message || (data.success ? 'Snapshot stored.' : 'Unable to capture snapshot.');
+    } catch (err) {
+        statusEl.className = 'text-danger small';
+        statusEl.textContent = 'Capture failed. Please try again.';
+        console.error(err);
+    } finally {
+        btn.disabled = false;
+        setTimeout(() => { statusEl.textContent = ''; }, 4000);
+    }
+}
+</script>
+{% endblock %}
+
